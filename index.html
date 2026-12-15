@@ -20,6 +20,10 @@ header .st{font-size:11px;color:var(--sub);margin-top:2px}
 .tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .dc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
 @media(max-width:640px){.dc-grid{grid-template-columns:1fr}}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:6px}
+.q-cell{min-width:0}
+.q-cell .lg-nums{grid-template-columns:1fr 1fr 1fr;gap:2px;margin-top:0}
+.q-lab{font-size:10px;color:var(--sub);margin-bottom:3px}
 .dc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;position:relative;min-height:130px}
 .dc::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;border-radius:2px 0 0 2px}
 .dc.l0::before{background:#2980b9}.dc.l1::before{background:#27ae60}.dc.l2::before{background:#b8860b}.dc.l3::before{background:#d35400}.dc.l4::before{background:#c0392b}
@@ -183,10 +187,10 @@ for(var k=0;k<co.length;k++){var cn=co[k];
   for(var j=0;j<cs[cn].length;j++){var c=cs[cn][j],ch=enabled[c.code]?'checked':'',st=ch?'':'background:#fafbfc';
     h+='<label onclick="this.style.opacity=this.querySelector(\'input\').checked?1:0.5" style="display:flex;align-items:center;padding:12px;cursor:pointer;background:#fff"><input type="checkbox" '+ch+' onchange="tog(\''+c.code+'\',this.checked);this.parentElement.style.opacity=this.checked?1:0.5" style="margin-right:8px;width:16px;height:16px;flex-shrink:0"><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+c.name+'</div><div style="font-size:9px;color:var(--sub);margin-top:2px">'+c.code+'</div></div><div style="text-align:right;font-size:11px;font-weight:700;color:var(--blue);flex-shrink:0">¥'+c.div.toFixed(2)+'</div></label>';}
   h+='</div></div>';}
-h+='<button class="btn" onclick="load()">✅ 确认并刷新行情</button><div style="text-align:center;padding:4px;font-size:10px;color:var(--sub)">选好后点确认，下次打开自动记忆</div></div>';
+h+='<button class="btn" onclick="load()">🔄 立即刷新行情</button><div style="text-align:center;padding:4px;font-size:10px;color:var(--sub)">勾选后自动刷新，下次打开自动记忆</div></div>';
 document.getElementById('settings').innerHTML=h;
 })();
-function tog(code,v){enabled[code]=v;saveE()}
+function tog(code,v){enabled[code]=v;saveE();if(window.__togT)clearTimeout(window.__togT);window.__togT=setTimeout(function(){load()},700)}
 
 // ═══ 工具 ═══
 function dz(d){if(d>=6.0)return{label:'极度低估',color:'#2980b9',bg:'#d4ebf7',cls:'l0'};if(d>=5.5)return{label:'低估',color:'#27ae60',bg:'#d8f0e0',cls:'l1'};if(d>=5.0)return{label:'合理',color:'#b8860b',bg:'#fffbe0',cls:'l2'};if(d>=4.0)return{label:'偏贵',color:'#d35400',bg:'#ffe8d0',cls:'l3'};return{label:'高估',color:'#c0392b',bg:'#fde8e8',cls:'l4'};}
@@ -404,27 +408,25 @@ function longBlock(r){
 // ═══ 250日长期位置迷你条（首页卡片用）═══
 function longMini(r){
   var g=r.long;
-  if(!g)return '';
+  if(!g)return {bar:'',nums:''};
   var lo=g.low,hi=g.high,p=r.price;
   var pos=function(v){var t=(v-lo)/(hi-lo)*100;return Math.max(0,Math.min(100,t))};
   var pPct=pos(p),mPct=pos(g.ma);
-  // 位置越低越绿（越便宜），越高越红
   var dotC=g.pos<30?'#27ae60':(g.pos<70?'#e67e22':'#e74c3c');
   var pc=g.pace;
-  return '<div class="lg-wrap">'+
-    '<div class="lg-top"><span>📍 250日位置</span><span class="lg-pace" style="color:'+pc.c+';background:'+pc.bg+'">'+pc.t+'</span></div>'+
+  var bar='<div class="lg-top"><span>📍 250日位置</span><span class="lg-pace" style="color:'+pc.c+';background:'+pc.bg+'">'+pc.t+'</span></div>'+
     '<div class="lg-track">'+
       '<div class="lg-range"></div>'+
       '<div class="lg-mid" style="left:'+mPct.toFixed(1)+'%"></div>'+
       '<div class="lg-dot" style="left:'+pPct.toFixed(1)+'%;background:'+dotC+'"></div>'+
     '</div>'+
-    '<div class="lg-axis"><span>年内低 '+lo.toFixed(2)+'</span><span>均线 '+g.ma.toFixed(2)+'</span><span>年内高 '+hi.toFixed(2)+'</span></div>'+
-    '<div class="lg-nums">'+
+    '<div class="lg-axis"><span>年内低 '+lo.toFixed(2)+'</span><span>均线 '+g.ma.toFixed(2)+'</span><span>年内高 '+hi.toFixed(2)+'</span></div>';
+  var nums='<div class="lg-nums">'+
       '<div class="n"><div class="v" style="color:'+dotC+'">'+(g.pos).toFixed(0)+'%</div><div class="k">年内位置</div></div>'+
       '<div class="n"><div class="v" style="color:'+(g.dev>=0?'#c0392b':'#27ae60')+'">'+(g.dev>=0?'+':'')+g.dev.toFixed(2)+'%</div><div class="k">偏离均线</div></div>'+
       '<div class="n"><div class="v">'+g.bars+'</div><div class="k">样本天数</div></div>'+
-    '</div>'+
-  '</div>';
+    '</div>';
+  return {bar:bar,nums:nums};
 }
 
 // 第三层 价格性：只决定"每期投多少"，不改方向。分 4 项打分。
@@ -579,15 +581,25 @@ function renderAll(){
   var da='<div style="font-size:12px;font-weight:700;text-align:center;padding:4px 0 8px">📈 股息率价值投资 · 今日判断</div>'+'<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:3px;margin-bottom:10px;font-size:10px">'+'<div style="background:#d4ebf7;color:#2980b9;padding:4px 2px;border-radius:4px;text-align:center"><b>≥6.0%</b><br>极度低估</div>'+'<div style="background:#d8f0e0;color:#27ae60;padding:4px 2px;border-radius:4px;text-align:center"><b>5.5-6.0%</b><br>低估</div>'+'<div style="background:#fffbe0;color:#b8860b;padding:4px 2px;border-radius:4px;text-align:center"><b>5.0-5.5%</b><br>合理</div>'+'<div style="background:#ffe8d0;color:#d35400;padding:4px 2px;border-radius:4px;text-align:center"><b>4.0-5.0%</b><br>偏贵</div>'+'<div style="background:#fde8e8;color:#c0392b;padding:4px 2px;border-radius:4px;text-align:center"><b>&lt;4.0%</b><br>高估</div></div><div class="dc-grid">';
   for(var i=0;i<data.length;i++){var r=data[i];if(!r.ok){da+='<div class="dc"><div class="dc-top"><span class="name">'+r.name+'</span></div><div style="font-size:11px;color:var(--sub);padding:8px 0">加载中...</div></div>';continue;}
     var up=r.chg>0,lv=dl(r.divR),cl=dc(r.divR),ad=adv(r.dist,r.divR),pct=dbp(r.divR),z=dz(r.divR);
-    var ut=targets[r.code]||0,nd;
-    if(ut>0){var tdf=r.price-ut;
-      nd=Math.abs(tdf)<0.5?'<span style="color:var(--green);font-weight:700">🎯目标价范围内</span>':(tdf<0?'<span style="color:#2980b9;font-weight:700">低于目标¥'+Math.abs(tdf).toFixed(2)+'</span>':'<span style="color:var(--red);font-weight:700">高于目标¥'+tdf.toFixed(2)+'</span>');
+    var ut=parseFloat(targets[r.code])||0,nd;
+    if(ut>0){var tdf=r.price-ut,anchor='<span style="font-size:9px;color:var(--sub);font-weight:400"> · 锚'+ut.toFixed(2)+'</span>';
+      nd=(Math.abs(tdf)<0.5?'<span style="color:var(--green);font-weight:700">🎯目标价范围内</span>':(tdf<0?'<span style="color:#2980b9;font-weight:700">低于目标¥'+Math.abs(tdf).toFixed(2)+'</span>':'<span style="color:var(--red);font-weight:700">高于目标¥'+tdf.toFixed(2)+'</span>'))+anchor;
     }else{nd='<span style="color:var(--sub);font-weight:700">未设目标价（持仓页填）</span>';}
     // 布林带迷你条：标出下轨→上轨区间与现价位置
     var bl='';
     if(r.boll){var bl_lo=r.boll.lower,bl_hi=r.boll.upper,bp=Math.max(0,Math.min(100,(r.price-bl_lo)/(bl_hi-bl_lo)*100)),bm=Math.max(0,Math.min(100,(r.boll.ma-bl_lo)/(bl_hi-bl_lo)*100)),bz=r.buyZone,blIn=bz&&r.price<=bz.high;
-      bl='<div style="margin-top:5px;padding-top:5px;border-top:1px dashed #e8eaf0"><div style="display:flex;justify-content:space-between;font-size:9px;color:var(--sub);margin-bottom:3px"><span>📉 布林带</span><span>下轨'+bl_lo.toFixed(2)+' 上轨'+bl_hi.toFixed(2)+'</span></div><div style="position:relative;height:12px"><div style="position:absolute;top:4px;left:0;right:0;height:5px;border-radius:3px;background:linear-gradient(90deg,#dbe7fb,#e8f0fe)"></div><div style="position:absolute;top:1px;left:'+bm.toFixed(1)+'%;width:2px;height:11px;background:#a8b4c8"></div><div style="position:absolute;top:0;left:'+bp.toFixed(1)+'%;width:7px;height:7px;border-radius:50%;background:var(--red);border:1.5px solid #fff;transform:translateX(-50%);box-shadow:0 0 0 1px rgba(231,76,60,.35)"></div></div>'+(bz?'<div style="font-size:9px;margin-top:3px;font-weight:700;color:'+(blIn?'#1e8449':'#b8860b')+'">买点 '+bz.low.toFixed(2)+'~'+bz.high.toFixed(2)+(blIn?' ✅已进入':'')+'</div>':'')+'</div>';}
-    da+='<div class="dc '+lv+'" data-code="'+r.code+'" onclick="sS(\''+r.code+'\')" style="cursor:pointer;background:'+z.bg+'"><div class="dc-top"><div><span class="name">'+r.name+'</span><span class="code">'+r.code+'</span></div><span class="adv '+ad.cls+'">'+ad.text+'</span></div><div class="dc-p">¥'+r.price.toFixed(2)+' <span class="chip '+(up?'chip-up':'chip-down')+'">'+(up?'+':'')+r.chg.toFixed(2)+'%</span></div><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--sub);margin-top:3px"><span>股息率</span><b style="color:'+cl+'">'+r.divR.toFixed(2)+'%</b></div><div class="bar-track"><div class="bar-fill" style="width:'+pct+'%;background:'+cl+'"></div><div class="bar-dot" style="left:'+pct+'%;background:'+cl+'"></div></div><div style="font-size:10px;margin-top:4px">'+nd+'</div>'+bl+longMini(r)+'</div>';}
+      bl='<div><div style="display:flex;justify-content:space-between;font-size:9px;color:var(--sub);margin-bottom:3px"><span>📉 布林带</span><span>下轨'+bl_lo.toFixed(2)+' 上轨'+bl_hi.toFixed(2)+'</span></div><div style="position:relative;height:12px"><div style="position:absolute;top:4px;left:0;right:0;height:5px;border-radius:3px;background:linear-gradient(90deg,#dbe7fb,#e8f0fe)"></div><div style="position:absolute;top:1px;left:'+bm.toFixed(1)+'%;width:2px;height:11px;background:#a8b4c8"></div><div style="position:absolute;top:0;left:'+bp.toFixed(1)+'%;width:7px;height:7px;border-radius:50%;background:var(--red);border:1.5px solid #fff;transform:translateX(-50%);box-shadow:0 0 0 1px rgba(231,76,60,.35)"></div></div>'+(bz?'<div style="font-size:9px;margin-top:3px;font-weight:700;color:'+(blIn?'#1e8449':'#b8860b')+'">买点 '+bz.low.toFixed(2)+'~'+bz.high.toFixed(2)+(blIn?' ✅已进入':'')+'</div>':'')+'</div>';}
+    var lm=longMini(r);
+    da+='<div class="dc '+lv+'" data-code="'+r.code+'" onclick="sS(\''+r.code+'\')" style="cursor:pointer;background:'+z.bg+'">'
+      +'<div class="dc-top"><div><span class="name">'+r.name+'</span><span class="code">'+r.code+'</span></div><span class="adv '+ad.cls+'">'+ad.text+'</span></div>'
+      +'<div class="dc-p">¥'+r.price.toFixed(2)+' <span class="chip '+(up?'chip-up':'chip-down')+'">'+(up?'+':'')+r.chg.toFixed(2)+'%</span></div>'
+      +'<div class="quad">'
+        +'<div class="q-cell"><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--sub)"><span>股息率</span><b style="color:'+cl+'">'+r.divR.toFixed(2)+'%</b></div><div class="bar-track"><div class="bar-fill" style="width:'+pct+'%;background:'+cl+'"></div><div class="bar-dot" style="left:'+pct+'%;background:'+cl+'"></div></div><div style="font-size:10px;margin-top:4px">'+nd+'</div></div>'
+        +'<div class="q-cell">'+bl+'</div>'
+        +'<div class="q-cell">'+lm.bar+'</div>'
+        +'<div class="q-cell">'+lm.nums+'</div>'
+      +'</div>'
+    +'</div>';}
   da+='</div>';document.getElementById('dash').innerHTML=da;
 
   // 个股
@@ -630,7 +642,7 @@ function renderAll(){
   var tm=0,tc2=0,tp=0,td2=0,op='<div class="panel"><h2>📊 持仓管理</h2>';
   for(var i=0;i<data.length;i++){var r=data[i];var c2=CFG.filter(function(x){return x.code===r.code})[0]||r;var h=holdings[r.code]||{shares:0,cost:0},sh=h.shares||0,cp2=h.cost||0,mv=r.ok?sh*r.price:0,tc3=cp2*sh,pl2=r.ok?mv-tc3:0,ad3=c2.div*sh,cdr=cp2>0?c2.div/cp2*100:0,cdrc=cdr>=6?'#2980b9':cdr>=5.5?'#27ae60':cdr>=5?'#b8860b':cdr>=4?'#d35400':cdr>0?'#c0392b':'var(--sub)',plc=pl2>0?'var(--red)':pl2<0?'var(--green)':'var(--sub)';
     tm+=mv;tc2+=tc3;tp+=pl2;td2+=ad3;
-    op+='<div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><div><span style="font-size:14px;font-weight:700">'+r.name+'</span> <span style="font-size:10px;color:var(--sub)">'+r.code+'</span><span style="font-size:10px;color:var(--sub);margin-left:10px">目标价</span><input type="number" value="'+(targets[r.code]||'')+'" step="0.01" min="0" placeholder="—" onchange="cT(\''+r.code+'\',this.value)" style="width:64px;padding:2px;font-size:11px;text-align:center;border:1px solid var(--border);border-radius:4px;margin-left:3px"></div><div style="text-align:right"><span style="font-size:14px;font-weight:700">¥'+(r.ok?r.price.toFixed(2):'—')+'</span> <span style="font-size:11px;font-weight:700;color:'+(dz(r.divR)).color+'">('+(dz(r.divR)).label+' '+r.divR.toFixed(2)+'%)</span></div></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:4px;font-size:10px;text-align:center"><div><div style="color:var(--sub);margin-bottom:2px">持股</div><div class="stepper" style="display:flex;justify-content:center"><button onclick="stH(\''+r.code+'\',-100)" style="width:18px;height:18px;font-size:11px">-</button><input type="number" value="'+sh+'" step="100" min="0" onchange="cH(\''+r.code+'\',this.value)" style="width:42px;padding:1px 2px;font-size:11px"><button onclick="stH(\''+r.code+'\',100)" style="width:18px;height:18px;font-size:11px">+</button></div></div><div><div style="color:var(--sub);margin-bottom:2px">成本</div><input type="number" value="'+(cp2||'')+'" step="0.001" placeholder="0" onchange="cC(\''+r.code+'\',this.value)" style="width:55px;padding:2px;font-size:11px;text-align:center"></div><div><div style="color:var(--sub);margin-bottom:2px">股息率</div><div style="font-weight:700;color:'+cdrc+'">'+(cdr>0?cdr.toFixed(2)+'%':'—')+'</div></div><div><div style="color:var(--sub);margin-bottom:2px">盈亏</div><div style="font-weight:700;color:'+plc+'">'+(pl2?((pl2>=0?'+':'')+pl2.toFixed(0)):'—')+'</div></div><div><div style="color:var(--sub);margin-bottom:2px">年分红</div><div style="font-weight:700;color:var(--orange)">¥'+Math.round(ad3).toLocaleString()+'</div></div></div></div>';}
+    op+='<div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><div><span style="font-size:14px;font-weight:700">'+r.name+'</span> <span style="font-size:10px;color:var(--sub)">'+r.code+'</span><span style="font-size:10px;color:var(--sub);margin-left:10px">目标价</span><input type="number" value="'+(targets[r.code]||'')+'" step="0.01" min="0" placeholder="—" onchange="cT(\''+r.code+'\',this.value)" onkeydown="if(event.key===\'Enter\'){cT(\''+r.code+'\',this.value);this.blur()}" style="width:64px;padding:2px;font-size:11px;text-align:center;border:1px solid var(--border);border-radius:4px;margin-left:3px"></div><div style="text-align:right"><span style="font-size:14px;font-weight:700">¥'+(r.ok?r.price.toFixed(2):'—')+'</span> <span style="font-size:11px;font-weight:700;color:'+(dz(r.divR)).color+'">('+(dz(r.divR)).label+' '+r.divR.toFixed(2)+'%)</span></div></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:4px;font-size:10px;text-align:center"><div><div style="color:var(--sub);margin-bottom:2px">持股</div><div class="stepper" style="display:flex;justify-content:center"><button onclick="stH(\''+r.code+'\',-100)" style="width:18px;height:18px;font-size:11px">-</button><input type="number" value="'+sh+'" step="100" min="0" onchange="cH(\''+r.code+'\',this.value)" style="width:42px;padding:1px 2px;font-size:11px"><button onclick="stH(\''+r.code+'\',100)" style="width:18px;height:18px;font-size:11px">+</button></div></div><div><div style="color:var(--sub);margin-bottom:2px">成本</div><input type="number" value="'+(cp2||'')+'" step="0.001" placeholder="0" onchange="cC(\''+r.code+'\',this.value)" style="width:55px;padding:2px;font-size:11px;text-align:center"></div><div><div style="color:var(--sub);margin-bottom:2px">股息率</div><div style="font-weight:700;color:'+cdrc+'">'+(cdr>0?cdr.toFixed(2)+'%':'—')+'</div></div><div><div style="color:var(--sub);margin-bottom:2px">盈亏</div><div style="font-weight:700;color:'+plc+'">'+(pl2?((pl2>=0?'+':'')+pl2.toFixed(0)):'—')+'</div></div><div><div style="color:var(--sub);margin-bottom:2px">年分红</div><div style="font-weight:700;color:var(--orange)">¥'+Math.round(ad3).toLocaleString()+'</div></div></div></div>';}
   var tpc=tp>0?'var(--red)':tp<0?'var(--green)':'var(--sub)',rr=tc2>0?tp/tc2*100:0,dr=tc2>0?td2/tc2*100:0;
   op+='<div style="background:#f8f9fa;border-radius:8px;padding:10px 12px;font-size:13px"><div style="margin-bottom:6px"><span style="color:var(--sub);font-weight:400">总成本：</span><b>¥'+tc2.toLocaleString()+'</b></div><div style="display:flex;justify-content:space-between;margin-bottom:6px"><div><span style="color:var(--sub);font-weight:400">浮动盈亏：</span><b style="color:'+tpc+'">'+(tp>=0?'+':'')+tp.toFixed(0)+'</b></div><div style="text-align:right"><span style="color:var(--sub);font-weight:400">收益率：</span><b style="color:'+(rr>=0?'var(--red)':'var(--green)')+'">'+(rr>=0?'+':'')+rr.toFixed(2)+'%</b></div></div><div style="display:flex;justify-content:space-between"><div><span style="color:var(--sub);font-weight:400">年分红预估：</span><b style="color:var(--orange)">¥'+Math.round(td2).toLocaleString()+'</b><span style="color:var(--sub);font-size:11px">（约'+Math.round(td2/12).toLocaleString()+'元/月）</span></div><div style="text-align:right"><span style="color:var(--sub);font-weight:400">成本股息率：</span><b style="color:'+(dr>=6?'#2980b9':dr>=5?'#27ae60':dr>0?'#c0392b':'var(--sub)')+'">'+dr.toFixed(2)+'%</b></div></div></div></div>';
   document.getElementById('opp').innerHTML=op;
@@ -646,7 +658,7 @@ function cH(code,v){var h=holdings[code]||{shares:0,cost:0};h.shares=parseInt(v)
 function stH(code,d){var h=holdings[code]||{shares:0,cost:0};h.shares=(h.shares||0)+d;if(h.shares<0)h.shares=0;holdings[code]=h;sH();renderAll()}
 function cC(code,v){var h=holdings[code]||{shares:0,cost:0};h.cost=parseFloat(v)||0;holdings[code]=h;sH();renderAll()}
 function sH(){try{localStorage.setItem('vc_holdings',JSON.stringify(holdings))}catch(e){}}
-function cT(code,v){targets[code]=parseFloat(v)||0;sT();renderAll()}
+function cT(code,v){code=String(code).trim();targets[code]=parseFloat(v)||0;sT();renderAll()}
 function sT(){try{localStorage.setItem('vc_targets',JSON.stringify(targets))}catch(e){}}
 function switchTab(btn,id){sw(btn,id)}
 
