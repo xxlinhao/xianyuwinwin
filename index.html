@@ -27,10 +27,11 @@ header .st{font-size:11px;color:var(--sub);margin-top:2px}
 .dc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;position:relative;min-height:130px}
 .dc::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;border-radius:2px 0 0 2px}
 .dc.l0::before{background:#2980b9}.dc.l1::before{background:#27ae60}.dc.l2::before{background:#b8860b}.dc.l3::before{background:#d35400}.dc.l4::before{background:#c0392b}
-.dc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px}
+.dc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
 .dc-top .name{font-size:13px;font-weight:700}
 .dc-top .code{font-size:10px;color:var(--sub);margin-left:3px}
-.dc-p{font-size:22px;font-weight:800;line-height:1.2}
+.dc-top .px{font-size:15px;font-weight:800;margin-left:9px}
+.dc-top .chip{margin-left:5px;vertical-align:middle}
 .chip{font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px}.chip-up{background:#fde8e8;color:var(--red)}.chip-down{background:#e8f5e9;color:var(--green)}
 .adv{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;white-space:nowrap;flex-shrink:0}
 .a-buy{background:#e8f5e9;color:#1e8449}.a-wait{background:#fff8e0;color:#b8860b}.a-nop{background:#f0f2f5;color:var(--sub)}
@@ -578,12 +579,14 @@ function renderAll(){
   var at=document.querySelector('.tabs button.on'),aid=at?at.getAttribute('data-tab'):'dash';
 
   // 首页
-  var da='<div style="font-size:12px;font-weight:700;text-align:center;padding:4px 0 8px">📈 股息率价值投资 · 今日判断</div>'+'<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:3px;margin-bottom:10px;font-size:10px">'+'<div style="background:#d4ebf7;color:#2980b9;padding:4px 2px;border-radius:4px;text-align:center"><b>≥6.0%</b><br>极度低估</div>'+'<div style="background:#d8f0e0;color:#27ae60;padding:4px 2px;border-radius:4px;text-align:center"><b>5.5-6.0%</b><br>低估</div>'+'<div style="background:#fffbe0;color:#b8860b;padding:4px 2px;border-radius:4px;text-align:center"><b>5.0-5.5%</b><br>合理</div>'+'<div style="background:#ffe8d0;color:#d35400;padding:4px 2px;border-radius:4px;text-align:center"><b>4.0-5.0%</b><br>偏贵</div>'+'<div style="background:#fde8e8;color:#c0392b;padding:4px 2px;border-radius:4px;text-align:center"><b>&lt;4.0%</b><br>高估</div></div><div class="dc-grid">';
+  var da='<div class="dc-grid">';
   for(var i=0;i<data.length;i++){var r=data[i];if(!r.ok){da+='<div class="dc"><div class="dc-top"><span class="name">'+r.name+'</span></div><div style="font-size:11px;color:var(--sub);padding:8px 0">加载中...</div></div>';continue;}
     var up=r.chg>0,lv=dl(r.divR),cl=dc(r.divR),ad=adv(r.dist,r.divR),pct=dbp(r.divR),z=dz(r.divR);
     var ut=parseFloat(targets[r.code])||0,nd;
     if(ut>0){var tdf=r.price-ut,anchor='<span style="font-size:9px;color:var(--sub);font-weight:400"> · 锚'+ut.toFixed(2)+'</span>';
-      nd=(Math.abs(tdf)<0.5?'<span style="color:var(--green);font-weight:700">🎯目标价范围内</span>':(tdf<0?'<span style="color:#2980b9;font-weight:700">低于目标¥'+Math.abs(tdf).toFixed(2)+'</span>':'<span style="color:var(--red);font-weight:700">高于目标¥'+tdf.toFixed(2)+'</span>'))+anchor;
+      nd=(tdf>0
+        ?'<span style="color:var(--red);font-weight:700">高于目标¥'+tdf.toFixed(2)+'</span>'
+        :'<span style="color:var(--green);font-weight:700">🎯已进入目标价'+(tdf<0?'（低¥'+Math.abs(tdf).toFixed(2)+'）':'')+'</span>')+anchor;
     }else{nd='<span style="color:var(--sub);font-weight:700">未设目标价（持仓页填）</span>';}
     // 布林带迷你条：标出下轨→上轨区间与现价位置
     var bl='';
@@ -591,8 +594,7 @@ function renderAll(){
       bl='<div><div style="display:flex;justify-content:space-between;font-size:9px;color:var(--sub);margin-bottom:3px"><span>📉 布林带</span><span>下轨'+bl_lo.toFixed(2)+' 上轨'+bl_hi.toFixed(2)+'</span></div><div style="position:relative;height:12px"><div style="position:absolute;top:4px;left:0;right:0;height:5px;border-radius:3px;background:linear-gradient(90deg,#dbe7fb,#e8f0fe)"></div><div style="position:absolute;top:1px;left:'+bm.toFixed(1)+'%;width:2px;height:11px;background:#a8b4c8"></div><div style="position:absolute;top:0;left:'+bp.toFixed(1)+'%;width:7px;height:7px;border-radius:50%;background:var(--red);border:1.5px solid #fff;transform:translateX(-50%);box-shadow:0 0 0 1px rgba(231,76,60,.35)"></div></div>'+(bz?'<div style="font-size:9px;margin-top:3px;font-weight:700;color:'+(blIn?'#1e8449':'#b8860b')+'">买点 '+bz.low.toFixed(2)+'~'+bz.high.toFixed(2)+(blIn?' ✅已进入':'')+'</div>':'')+'</div>';}
     var lm=longMini(r);
     da+='<div class="dc '+lv+'" data-code="'+r.code+'" onclick="sS(\''+r.code+'\')" style="cursor:pointer;background:'+z.bg+'">'
-      +'<div class="dc-top"><div><span class="name">'+r.name+'</span><span class="code">'+r.code+'</span></div><span class="adv '+ad.cls+'">'+ad.text+'</span></div>'
-      +'<div class="dc-p">¥'+r.price.toFixed(2)+' <span class="chip '+(up?'chip-up':'chip-down')+'">'+(up?'+':'')+r.chg.toFixed(2)+'%</span></div>'
+      +'<div class="dc-top"><div><span class="name">'+r.name+'</span><span class="code">'+r.code+'</span><span class="px">¥'+r.price.toFixed(2)+'</span><span class="chip '+(up?'chip-up':'chip-down')+'">'+(up?'+':'')+r.chg.toFixed(2)+'%</span></div><span class="adv '+ad.cls+'">'+ad.text+'</span></div>'
       +'<div class="quad">'
         +'<div class="q-cell"><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--sub)"><span>股息率</span><b style="color:'+cl+'">'+r.divR.toFixed(2)+'%</b></div><div class="bar-track"><div class="bar-fill" style="width:'+pct+'%;background:'+cl+'"></div><div class="bar-dot" style="left:'+pct+'%;background:'+cl+'"></div></div><div style="font-size:10px;margin-top:4px">'+nd+'</div></div>'
         +'<div class="q-cell">'+bl+'</div>'
