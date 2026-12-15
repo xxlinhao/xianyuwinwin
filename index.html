@@ -25,26 +25,26 @@ header .st{font-size:11px;color:var(--sub);margin-top:2px}
 .q-cell .lg-nums{grid-template-columns:1fr 1fr 1fr;gap:2px;margin-top:0}
 .q-lab{font-size:10px;color:var(--sub);margin-bottom:3px}
 /* 持仓页 */
-.hcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px}
-.hhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-.hhead .nm{font-size:14px;font-weight:700}
+.hcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:7px 10px;margin-bottom:6px}
+.hhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.hhead .nm{font-size:13px;font-weight:700}
 .hhead .cd{font-size:10px;color:var(--sub);margin-left:3px}
-.hhead .px{font-size:15px;font-weight:800;margin-left:8px;color:var(--red)}
-.hinp{width:62px;padding:2px 3px;font-size:11px;text-align:center;border:1px solid var(--border);border-radius:4px;background:#fff}
-.hgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px;font-size:10px}
-.hcell{background:#f8f9fa;border-radius:6px;padding:6px 8px;min-width:0}
-.hlab{color:var(--sub);font-size:10px;margin-bottom:3px;white-space:nowrap}
-.hval{font-size:13px;font-weight:700;white-space:nowrap}
+.hhead .px{font-size:14px;font-weight:800;margin-left:7px;color:var(--red)}
+.hhead .meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:10px;color:var(--sub)}
+.hinp{width:58px;padding:1px 3px;font-size:11px;text-align:center;border:1px solid var(--border);border-radius:4px;background:#fff}
+.hrow,.hsum-row{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 10px;font-size:11px}
+.hrow+.hrow,.hsum-row+.hsum-row{margin-top:2px}
+.hi{display:flex;align-items:baseline;gap:4px;white-space:nowrap;min-width:0}
+.hi .k{color:var(--sub);font-size:10px;flex-shrink:0}
+.hi .v{font-weight:700}
 .hsub{font-size:9px;color:var(--sub);font-weight:400}
 .hstep{display:inline-flex;align-items:center;gap:1px;vertical-align:middle}
-.hstep button{width:18px;height:18px;font-size:11px;padding:0;line-height:1;border:1px solid var(--border);background:#fff;border-radius:3px;cursor:pointer}
-.hstep input{width:46px;padding:1px 2px;font-size:11px;text-align:center;border:1px solid var(--border);border-radius:3px}
-.hsum{background:#f8f9fa;border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:10px}
-.hsum-t{font-size:13px;font-weight:700;margin-bottom:8px}
-.hsum-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-bottom:8px}
-.hsum .hcell{background:#fff;border:1px solid var(--border)}
-.hsum-div{border-top:1px dashed #e0e3e8;padding-top:8px;font-size:12px}
-@media(max-width:640px){.hgrid{grid-template-columns:1fr 1fr}}
+.hstep button{width:16px;height:16px;font-size:11px;padding:0;line-height:1;border:1px solid var(--border);background:#fff;border-radius:3px;cursor:pointer}
+.hstep input{width:44px;padding:0 2px;font-size:11px;text-align:center;border:1px solid var(--border);border-radius:3px}
+.hsum{background:#f8f9fa;border:1px solid var(--border);border-radius:8px;padding:6px 10px;margin-bottom:8px}
+.hsum-row .hi .v{font-size:12px}
+.hsum-div{border-top:1px dashed #e0e3e8;padding-top:4px;margin-top:4px;font-size:11px}
+@media(max-width:640px){.hrow,.hsum-row{grid-template-columns:1fr 1fr}}
 .dc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;position:relative;min-height:130px}
 .dc::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;border-radius:2px 0 0 2px}
 .dc.l0::before{background:#2980b9}.dc.l1::before{background:#27ae60}.dc.l2::before{background:#b8860b}.dc.l3::before{background:#d35400}.dc.l4::before{background:#c0392b}
@@ -672,16 +672,17 @@ function renderAll(){
     tm+=mv;tc2+=tc3;tp+=pl2;td2+=ad3;
     rows.push({r:r,c2:c2,sh:sh,cp2:cp2,mv:mv,pl2:pl2,ad3:ad3,cdr:cdr,rdr:rdr});
   }
-  // 汇总口径：成本股息率=年分红预估/持仓成本；实时股息率=年分红预估/持仓市值；收益率=浮盈/购买成本
+  // 口径：成本股息率=年分红预估/持仓成本；实时股息率=年分红预估/持仓市值；收益率=浮盈/购买成本
   var tpc=tp>0?'var(--red)':tp<0?'var(--green)':'var(--sub)';
   var rr=tc2>0?tp/tc2*100:0,dr=tc2>0?td2/tc2*100:0,lr=tm>0?td2/tm*100:0;
-  var sum='<div class="hsum"><div class="hsum-t">📊 持仓总览</div><div class="hsum-grid">'
-    +'<div class="hcell"><div class="hlab">持仓购买成本</div><div class="hval">¥'+Math.round(tc2).toLocaleString()+'</div></div>'
-    +'<div class="hcell"><div class="hlab">成本股息率 <span class="hsub">年分红预估/持仓成本</span></div><div class="hval" style="color:'+(dr>0?dz(dr).color:'var(--sub)')+'">'+(dr>0?dr.toFixed(2)+'%':'—')+'</div></div>'
-    +'<div class="hcell"><div class="hlab">当前持仓市值</div><div class="hval">¥'+Math.round(tm).toLocaleString()+'</div></div>'
-    +'<div class="hcell"><div class="hlab">实时股息率 <span class="hsub">年分红预估/持仓市值</span></div><div class="hval" style="color:'+(lr>0?dz(lr).color:'var(--sub)')+'">'+(lr>0?lr.toFixed(2)+'%':'—')+'</div></div>'
-    +'<div class="hcell"><div class="hlab">持仓浮动盈亏</div><div class="hval" style="color:'+tpc+'">'+(tp>=0?'+':'')+Math.round(tp).toLocaleString()+'</div></div>'
-    +'<div class="hcell"><div class="hlab">持仓收益率 <span class="hsub">浮盈/购买成本</span></div><div class="hval" style="color:'+(rr>=0?'var(--red)':'var(--green)')+'">'+(rr>=0?'+':'')+rr.toFixed(2)+'%</div></div>'
+  var sum='<div class="hsum"><div class="hsum-row">'
+    +'<span class="hi"><span class="k">持仓购买成本</span><span class="v">¥'+Math.round(tc2).toLocaleString()+'</span></span>'
+    +'<span class="hi"><span class="k">当前持仓市值</span><span class="v">¥'+Math.round(tm).toLocaleString()+'</span></span>'
+    +'<span class="hi"><span class="k">持仓浮动盈亏</span><span class="v" style="color:'+tpc+'">'+(tp>=0?'+':'')+Math.round(tp).toLocaleString()+'</span></span>'
+    +'</div><div class="hsum-row">'
+    +'<span class="hi"><span class="k">成本股息率</span><span class="v" style="color:'+(dr>0?dz(dr).color:'var(--sub)')+'">'+(dr>0?dr.toFixed(2)+'%':'—')+'</span></span>'
+    +'<span class="hi"><span class="k">实时股息率</span><span class="v" style="color:'+(lr>0?dz(lr).color:'var(--sub)')+'">'+(lr>0?lr.toFixed(2)+'%':'—')+'</span></span>'
+    +'<span class="hi"><span class="k">持仓收益率</span><span class="v" style="color:'+(rr>=0?'var(--red)':'var(--green)')+'">'+(rr>=0?'+':'')+rr.toFixed(2)+'%</span></span>'
     +'</div><div class="hsum-div">持仓年分红预估：<b style="color:var(--orange)">¥'+Math.round(td2).toLocaleString()+'</b> 元/年（约'+Math.round(td2/12).toLocaleString()+'元/月）</div></div>';
   var cards='';
   for(var j=0;j<rows.length;j++){
@@ -690,17 +691,19 @@ function renderAll(){
     var wt=tm>0?mv/tm*100:0;
     cards+='<div class="hcard">'
       +'<div class="hhead"><div><span class="nm">'+r.name+'</span><span class="cd">'+r.code+'</span><span class="px">¥'+(r.ok?r.price.toFixed(2):'—')+'</span></div>'
-      +'<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--sub)">'
+      +'<div class="meta">'
       +'<span>目标价 <input class="hinp" type="number" value="'+(targets[r.code]||'')+'" step="0.01" min="0" placeholder="—" onchange="cT(\''+r.code+'\',this.value)" onkeydown="if(event.key===\'Enter\'){cT(\''+r.code+'\',this.value);this.blur()}"> 元</span>'
       +'<span>实时股息率 <b style="color:'+(rdr>0?dz(rdr).color:'var(--sub)')+'">'+(rdr>0?rdr.toFixed(2)+'%':'—')+'</b></span>'
       +'<span>持仓市值占比 <b>'+(tm>0?wt.toFixed(1)+'%':'—')+'</b></span>'
-      +'</div></div><div class="hgrid">'
-      +'<div class="hcell"><div class="hlab">持仓股</div><div class="hval"><span class="hstep"><button onclick="stH(\''+r.code+'\',-100)">-</button><input type="number" value="'+sh+'" step="100" min="0" onchange="cH(\''+r.code+'\',this.value)"><button onclick="stH(\''+r.code+'\',100)">+</button></span> <span class="hsub">股</span></div></div>'
-      +'<div class="hcell"><div class="hlab">年分红预估</div><div class="hval" style="color:var(--orange)">¥'+Math.round(ad3).toLocaleString()+' <span class="hsub" style="color:'+cdrc+'">(成本股息率'+(cdr>0?cdr.toFixed(2)+'%':'—')+')</span></div></div>'
-      +'<div class="hcell"><div class="hlab">每股分红（上一年）</div><div class="hval">¥'+c2.div.toFixed(3)+' <span class="hsub">/股</span></div></div>'
-      +'<div class="hcell"><div class="hlab">持仓购买成本</div><div class="hval"><input class="hinp" type="number" value="'+(cp2||'')+'" step="0.001" placeholder="0" onchange="cC(\''+r.code+'\',this.value)"> <span class="hsub">元/股</span></div></div>'
-      +'<div class="hcell"><div class="hlab">当前市值</div><div class="hval">¥'+(r.ok?Math.round(mv).toLocaleString():'—')+'</div></div>'
-      +'<div class="hcell"><div class="hlab">浮动盈亏</div><div class="hval" style="color:'+plc+'">'+(r.ok&&(sh>0||cp2>0)?((pl2>=0?'+':'')+Math.round(pl2).toLocaleString()):'—')+'</div></div>'
+      +'</div></div>'
+      +'<div class="hrow">'
+      +'<span class="hi"><span class="k">持仓股</span><span class="v"><span class="hstep"><button onclick="stH(\''+r.code+'\',-100)">-</button><input type="number" value="'+sh+'" step="100" min="0" onchange="cH(\''+r.code+'\',this.value)"><button onclick="stH(\''+r.code+'\',100)">+</button></span></span></span>'
+      +'<span class="hi"><span class="k">年分红预估</span><span class="v" style="color:var(--orange)">¥'+Math.round(ad3).toLocaleString()+' <span class="hsub" style="color:'+cdrc+'">(成本股息率'+(cdr>0?cdr.toFixed(2)+'%':'—')+')</span></span></span>'
+      +'<span class="hi"><span class="k">每股分红（上一年）</span><span class="v">¥'+c2.div.toFixed(3)+'</span></span>'
+      +'</div><div class="hrow">'
+      +'<span class="hi"><span class="k">持仓购买成本</span><span class="v"><input class="hinp" type="number" value="'+(cp2||'')+'" step="0.001" placeholder="0" onchange="cC(\''+r.code+'\',this.value)"> <span class="hsub">元/股</span></span></span>'
+      +'<span class="hi"><span class="k">当前市值</span><span class="v">¥'+(r.ok?Math.round(mv).toLocaleString():'—')+'</span></span>'
+      +'<span class="hi"><span class="k">浮动盈亏</span><span class="v" style="color:'+plc+'">'+(r.ok&&(sh>0||cp2>0)?((pl2>=0?'+':'')+Math.round(pl2).toLocaleString()):'—')+'</span></span>'
       +'</div></div>';
   }
   op+=sum+cards+'</div>';
