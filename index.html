@@ -70,6 +70,8 @@ header .st{font-size:11px;color:var(--sub);margin-top:2px}
 .edbtns{display:flex;gap:8px;margin-top:14px}
 .edbtns button{flex:1;padding:9px;font-size:12px;font-weight:700;border-radius:7px;border:1px solid var(--border);background:#fff;color:var(--sub);cursor:pointer}
 .edbtns button.ok{background:var(--blue);border-color:var(--blue);color:#fff}
+.edrow input::placeholder{color:#c3c8d2;font-weight:600;font-size:12px}
+.ednote{font-size:10px;color:var(--sub);margin-top:8px;line-height:1.5}
 .dc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;position:relative;min-height:130px;min-width:0}
 .dc::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;border-radius:2px 0 0 2px}
 .dc.l0::before{background:#2980b9}.dc.l1::before{background:#27ae60}.dc.l2::before{background:#b8860b}.dc.l3::before{background:#d35400}.dc.l4::before{background:#c0392b}
@@ -189,6 +191,7 @@ header .st{font-size:11px;color:var(--sub);margin-top:2px}
 <div class="edrow"><span>持仓成本（元/股）</span><input id="edCo" type="number" step="0.001" min="0"></div>
 <div class="edrow"><span>目标价（元）</span><input id="edTg" type="number" step="0.01" min="0"></div>
 <div class="edbtns"><button onclick="closeEd()">取消</button><button class="ok" onclick="saveEd()">保存</button></div>
+<div class="ednote">输入框留空 = 保持原值；只填要改的那一项即可</div>
 </div></div>
 <footer>东方财富API · 价值投资观察站</footer>
 
@@ -776,17 +779,24 @@ function openEd(code){
   edCode=String(code).trim();var h=holdings[edCode]||{shares:0,cost:0},nm=edCode;
   for(var i=0;i<data.length;i++)if(data[i].code===edCode){nm=data[i].name+' '+edCode;break;}
   document.getElementById('edName').textContent=nm;
-  document.getElementById('edSh').value=h.shares||0;
-  document.getElementById('edCo').value=h.cost||'';
-  document.getElementById('edTg').value=targets[edCode]||'';
+  var eS=document.getElementById('edSh'),eC=document.getElementById('edCo'),eT=document.getElementById('edTg');
+  // 一律空值进编辑；当前值只作 placeholder 提示，避免误改/误追加
+  eS.value='';eC.value='';eT.value='';
+  eS.placeholder=h.shares?('现 '+h.shares):'未设置';
+  eC.placeholder=h.cost?('现 '+h.cost):'未设置';
+  eT.placeholder=targets[edCode]?('现 '+targets[edCode]):'未设置';
   document.getElementById('edmask').classList.remove('hidden');
 }
 function closeEd(){document.getElementById('edmask').classList.add('hidden');edCode=''}
 function saveEd(){
   if(!edCode)return;var code=edCode,h=holdings[code]||{shares:0,cost:0};
-  h.shares=Math.max(0,parseInt(document.getElementById('edSh').value)||0);
-  h.cost=parseFloat(document.getElementById('edCo').value)||0;
-  holdings[code]=h;targets[code]=parseFloat(document.getElementById('edTg').value)||0;
+  var vs=(document.getElementById('edSh').value||'').trim(),
+      vc=(document.getElementById('edCo').value||'').trim(),
+      vt=(document.getElementById('edTg').value||'').trim();
+  if(vs!=='')h.shares=Math.max(0,parseInt(vs,10)||0);
+  if(vc!=='')h.cost=Math.max(0,parseFloat(vc)||0);
+  holdings[code]=h;
+  if(vt!=='')targets[code]=Math.max(0,parseFloat(vt)||0);
   sH();sT();closeEd();renderAll();
 }
 
