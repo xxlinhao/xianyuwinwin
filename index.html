@@ -24,14 +24,20 @@ header .st{font-size:11px;color:var(--sub);margin-top:2px}
 .q-cell{min-width:0}
 .q-cell .lg-nums{grid-template-columns:1fr 1fr 1fr;gap:2px;margin-top:0}
 .q-lab{font-size:10px;color:var(--sub);margin-bottom:3px}
-/* 持仓页 */
-.hsum{background:linear-gradient(180deg,#f8fbff,#f1f6fd);border:1px solid #dbe4f2;border-left:3px solid var(--blue);border-radius:10px;padding:8px 10px;margin-bottom:10px;box-shadow:0 1px 3px rgba(41,128,185,.06)}
-.hsum-row{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;font-size:12px}
-.hsum-row+.hsum-row{margin-top:5px}
-.hi{display:flex;align-items:baseline;justify-content:space-between;gap:5px;white-space:nowrap;min-width:0}
-.hi .k{color:var(--sub);font-size:11px;flex-shrink:0}
-.hi .v{font-weight:800;font-size:14px;letter-spacing:-.2px}
-.hsum-div{border-top:1px dashed #cfdcec;padding-top:6px;margin-top:6px;font-size:11px;display:grid;grid-template-columns:1fr 1fr;gap:5px 12px}
+/* 分红页（默认首页） */
+.hsum{background:#fff;border:1px solid var(--border);border-radius:12px;padding:11px 13px 10px;margin-bottom:10px;box-shadow:0 1px 2px rgba(20,30,50,.05)}
+.hsum-lab{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.3px}
+.hsum-bigline{display:flex;align-items:baseline;gap:7px;margin:1px 0 7px}
+.hsum-big{font-size:34px;font-weight:800;color:var(--orange);letter-spacing:-1px;line-height:1.15}
+.hsum-mo{font-size:12px;color:var(--sub)}
+.hsum-body{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;border-top:2px solid #2f3640;padding-top:8px}
+.hsc{min-width:0;white-space:nowrap}
+.hsc:nth-child(1){text-align:left}
+.hsc:nth-child(2){text-align:center}
+.hsc:nth-child(3){text-align:right}
+.hsc .k{font-size:10px;color:var(--sub);margin-bottom:1px}
+.hsc .v{font-size:16px;font-weight:800;letter-spacing:-.3px;line-height:1.2}
+.hsc .s{font-size:9px;color:var(--sub);margin-top:1px}
 .hcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 8px;margin-bottom:8px;display:grid;grid-template-columns:1.05fr .95fr .95fr .95fr 1.3fr;align-items:stretch}
 .hsec{min-width:0;display:flex;flex-direction:column;justify-content:center;padding:0 5px;border-right:1px solid #d8dde6}
 .hsec:last-child{border-right:0}
@@ -167,14 +173,14 @@ header .st{font-size:11px;color:var(--sub);margin-top:2px}
 <div class="refresh-bar" onclick="load()"><span id="time">点击这里开始</span> 🔄</div>
 </header>
 <div class="tabs">
-<button class="on" data-tab="dash" onclick="switchTab(this,'dash')">🏠 首页</button>
+<button class="on" data-tab="opp" onclick="switchTab(this,'opp')">💰 分红</button>
+<button data-tab="dash" onclick="switchTab(this,'dash')">📈 行情</button>
 <button data-tab="detail" onclick="switchTab(this,'detail')">🔍 个股</button>
-<button data-tab="opp" onclick="switchTab(this,'opp')">📊 持仓</button>
 <button data-tab="settings" onclick="switchTab(this,'settings')">⚙️ 设置</button>
 </div>
-<div id="dash"></div>
+<div id="opp"></div>
+<div id="dash" class="hidden"></div>
 <div id="detail" class="hidden"></div>
-<div id="opp" class="hidden"></div>
 <div id="settings" class="hidden"></div>
 <div id="edmask" class="edmask hidden" onclick="if(event.target===this)closeEd()">
 <div class="edbox">
@@ -472,7 +478,7 @@ function longBlock(r){
   '</div>';
 }
 
-// ═══ 250日长期位置迷你条（首页卡片用）═══
+// ═══ 250日长期位置迷你条（行情卡片用）═══
 function longMini(r){
   var g=r.long;
   if(!g)return {bar:'',nums:''};
@@ -636,13 +642,14 @@ function priceBasis(r){
 }
 
 // ═══ 主渲染 ═══
+function wf(v){v=+v||0;return Math.abs(v)>=10000?(v/10000).toFixed(1)+'万':Math.round(v).toLocaleString()}
 function renderAll(){
   if(!data||data.length===0)return;
   var oi=[];
   document.querySelectorAll('.acc-head.open').forEach(function(e){var j=parseInt(e.parentNode.getAttribute('data-idx')||-1);if(j>=0)oi.push(j)});
-  var at=document.querySelector('.tabs button.on'),aid=at?at.getAttribute('data-tab'):'dash';
+  var at=document.querySelector('.tabs button.on'),aid=at?at.getAttribute('data-tab'):'opp';
 
-  // 首页
+  // 行情
   var da='<div class="dc-grid">';
   for(var i=0;i<data.length;i++){var r=data[i];if(!r.ok){da+='<div class="dc"><div class="dc-top"><span class="name">'+r.name+'</span></div><div style="font-size:11px;color:var(--sub);padding:8px 0">加载中...</div></div>';continue;}
     var up=r.chg>0,lv=dl(r.divR),cl=dc(r.divR),ad=adv(r.dist,r.divR),pct=dbp(r.divR),z=dz(r.divR);
@@ -651,7 +658,7 @@ function renderAll(){
       nd=(tdf>0
         ?'<span style="color:var(--red);font-weight:700">高于目标¥'+tdf.toFixed(2)+'</span>'
         :'<span style="color:var(--green);font-weight:700">🎯已进入目标价'+(tdf<0?'（低¥'+Math.abs(tdf).toFixed(2)+'）':'')+'</span>')+anchor;
-    }else{nd='<span style="color:var(--sub);font-weight:700">未设目标价（持仓页填）</span>';}
+    }else{nd='<span style="color:var(--sub);font-weight:700">未设目标价（分红页填）</span>';}
     // 布林带迷你条：标出下轨→上轨区间与现价位置
     var bl='';
     if(r.boll){var bl_lo=r.boll.lower,bl_hi=r.boll.upper,bp=Math.max(0,Math.min(100,(r.price-bl_lo)/(bl_hi-bl_lo)*100)),bm=Math.max(0,Math.min(100,(r.boll.ma-bl_lo)/(bl_hi-bl_lo)*100)),bz=r.buyZone,blIn=bz&&r.price<=bz.high;
@@ -704,9 +711,9 @@ function renderAll(){
     '<div class="dl-section"><h4>📅 事件</h4><div style="padding:8px;background:var(--card);border-radius:4px;font-size:11px;color:var(--sub)">📊 财报：'+(r.earn||'—')+' 💵 分红：'+(r.divDt||'—')+'</div></div></div></div>';}
   document.getElementById('detail').innerHTML=dt;
 
-  // 持仓
+  // 分红（持仓）
   // 持仓：逐股累计 → 汇总「持仓总览」→ 再渲染个股卡片（市值占比需总市值）
-  var tm=0,tc2=0,tp=0,td2=0,rows=[],op='<div class="panel"><h2>📊 持仓管理</h2>';
+  var tm=0,tc2=0,tp=0,td2=0,rows=[],op='<div class="panel"><h2>💰 分红总览</h2>';
   for(var i=0;i<data.length;i++){
     var r=data[i],c2=CFG.filter(function(x){return x.code===r.code})[0]||r;
     var h=holdings[r.code]||{shares:0,cost:0},sh=h.shares||0,cp2=h.cost||0;
@@ -718,18 +725,13 @@ function renderAll(){
   // 口径：成本股息率=年分红预估/持仓成本；实时股息率=年分红预估/持仓市值；收益率=浮盈/购买成本
   var tpc=tp>0?'var(--red)':tp<0?'var(--green)':'var(--sub)';
   var rr=tc2>0?tp/tc2*100:0,dr=tc2>0?td2/tc2*100:0,lr=tm>0?td2/tm*100:0;
-  var sum='<div class="hsum"><div class="hsum-row">'
-    +'<span class="hi"><span class="k">持仓购买成本</span><span class="v">¥'+Math.round(tc2).toLocaleString()+'</span></span>'
-    +'<span class="hi"><span class="k">当前持仓市值</span><span class="v">¥'+Math.round(tm).toLocaleString()+'</span></span>'
-    +'</div><div class="hsum-row">'
-    +'<span class="hi"><span class="k">成本股息率</span><span class="v" style="color:'+(dr>0?dz(dr).color:'var(--sub)')+'">'+(dr>0?dr.toFixed(2)+'%':'—')+'</span></span>'
-    +'<span class="hi"><span class="k">实时股息率</span><span class="v" style="color:'+(lr>0?dz(lr).color:'var(--sub)')+'">'+(lr>0?lr.toFixed(2)+'%':'—')+'</span></span>'
-    +'</div><div class="hsum-row">'
-    +'<span class="hi"><span class="k">持仓浮动盈亏</span><span class="v" style="color:'+tpc+'">'+(tp>=0?'+':'')+Math.round(tp).toLocaleString()+'</span></span>'
-    +'<span class="hi"><span class="k">持仓收益率</span><span class="v" style="color:'+(rr>=0?'var(--red)':'var(--green)')+'">'+(rr>=0?'+':'')+rr.toFixed(2)+'%</span></span>'
-    +'</div><div class="hsum-div">'
-    +'<span class="hi"><span class="k">持仓年分红预估</span><span class="v" style="color:var(--orange)">¥'+Math.round(td2).toLocaleString()+' 元/年</span></span>'
-    +'<span class="hi"><span class="v" style="color:var(--sub);font-size:12px">（约'+Math.round(td2/12).toLocaleString()+'元/月）</span></span>'
+  var sum='<div class="hsum">'
+    +'<div class="hsum-lab">预估年度分红</div>'
+    +'<div class="hsum-bigline"><span class="hsum-big">¥'+Math.round(td2).toLocaleString()+'</span><span class="hsum-mo">（约'+Math.round(td2/12).toLocaleString()+'元/月）</span></div>'
+    +'<div class="hsum-body">'
+    +'<div class="hsc"><div class="k">持仓浮动盈亏</div><div class="v" style="color:'+tpc+'">'+(tp>=0?'+':'')+Math.round(tp).toLocaleString()+'</div></div>'
+    +'<div class="hsc"><div class="k">持仓市值</div><div class="v">'+(tm>0?'¥'+wf(tm):'—')+'</div><div class="s">成本 '+(tc2>0?'¥'+wf(tc2):'—')+'</div></div>'
+    +'<div class="hsc"><div class="k">综合成本股息率</div><div class="v" style="color:'+(dr>0?dz(dr).color:'var(--sub)')+'">'+(dr>0?dr.toFixed(2)+'%':'—')+'</div></div>'
     +'</div></div>';
   var cards='';
   for(var j=0;j<rows.length;j++){
@@ -743,7 +745,7 @@ function renderAll(){
     cards+='<div class="hcard">'
       +'<div class="hsec hs-id"><div class="box"><span class="hpencil" title="修改持仓" onclick="openEd(\''+r.code+'\')">✏️</span>'
         +'<div class="hid-nm">'+r.name+'</div><div class="hid-cd">'+r.code+'</div><div class="hid-px">'+(r.ok?r.price.toFixed(2):'—')+'</div><div class="hid-wt">持仓占比<b>'+(tm>0?wt.toFixed(1)+'%':'—')+'</b></div></div></div>'
-      +'<div class="hsec"><div class="hcol-t">当前市值</div><div class="hcol-big">'+(r.ok?Math.round(mv):'—')+'</div><div class="hcol-sub">持股：<b>'+sh+'</b>股</div></div>'
+      +'<div class="hsec"><div class="hcol-t">当前市值</div><div class="hcol-big">'+(r.ok?wf(mv):'—')+'</div><div class="hcol-sub">持股：<b>'+sh+'</b>股</div></div>'
       +'<div class="hsec"><div class="hcol-t">实时股息率</div><div class="hcol-big" style="color:'+(rdr>0?dz(rdr).color:'var(--sub)')+'">'+(rdr>0?rdr.toFixed(2)+'%':'—')+'</div><div class="hcol-sub">目标价：<b>'+(ut?ut.toFixed(2):'—')+'</b></div></div>'
       +'<div class="hsec"><div class="hcol-t">成本股息率</div><div class="hcol-big" style="color:'+(cdr>0?dz(cdr).color:'var(--sub)')+'">'+(cdr>0?cdr.toFixed(2)+'%':'—')+'</div><div class="hcol-sub">成本：<b>'+(cp2?cp2.toFixed(2):'—')+'</b></div></div>'
       +'<div class="hsec hs-div"><div class="box"><div class="hdv-t">年分红预估</div>'
