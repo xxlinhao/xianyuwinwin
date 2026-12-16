@@ -11,14 +11,14 @@
 <style>
 :root{--bg:#f2f4f7;--card:#fff;--border:#e4e7ed;--text:#1d1d2e;--sub:#8b92a0;--red:#e74c3c;--green:#27ae60;--blue:#2980b9;--orange:#f39c12}
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','PingFang SC',sans-serif;background:var(--bg);color:var(--text);padding:12px 14px;max-width:480px;margin:0 auto;-webkit-font-smoothing:antialiased}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','PingFang SC',sans-serif;background:var(--bg);color:var(--text);padding:12px 14px 78px;max-width:480px;margin:0 auto;-webkit-font-smoothing:antialiased}
 header{padding:14px 0 8px;text-align:center}
 header h1{font-size:18px;font-weight:800}
 header .st{font-size:11px;color:var(--sub);margin-top:2px}
 .refresh-bar{padding:8px;margin:8px 0 12px;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:11px;color:var(--sub);text-align:center;cursor:pointer}
-.tabs{display:flex;gap:3px;margin-bottom:12px}
-.tabs button{flex:1;padding:9px;border:1px solid var(--border);border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;background:var(--card);color:var(--sub)}
-.tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:9px;width:calc(100% - 24px);max-width:456px;display:flex;gap:3px;padding:5px;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(20,30,50,.07);border-radius:999px;box-shadow:0 6px 20px rgba(20,30,50,.13),0 1px 2px rgba(20,30,50,.06);z-index:50}
+.tabs button{flex:1;padding:8px 0;border:0;border-radius:999px;font-size:11px;font-weight:600;cursor:pointer;background:transparent;color:var(--sub);line-height:1.25;transition:background .18s,color .18s,box-shadow .18s}
+.tabs button.on{background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(41,128,185,.35)}
 .dc-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:stretch}
 .quad{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:6px}
 .q-cell{min-width:0}
@@ -100,7 +100,7 @@ header .st{font-size:11px;color:var(--sub);margin-top:2px}
 .divseg-svg{width:100%;display:block;margin:6px 0}.trend-svg{width:100%;height:90px;margin-top:6px;display:block}
 .trend-legend{font-size:9px;color:var(--sub);margin-top:4px}.trend-legend .dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:3px;vertical-align:middle}
 .panel{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px}.panel h2{font-size:15px;font-weight:800;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border)}
-.hidden{display:none}footer{text-align:center;padding:14px 10px;font-size:10px;color:var(--sub)}
+.hidden{display:none}footer{text-align:center;padding:14px 10px 6px;font-size:10px;color:var(--sub)}
 .stepper{display:inline-flex;align-items:center;gap:2px}
 .stepper button{width:22px;height:22px;border:1px solid var(--border);background:var(--bg);border-radius:4px;cursor:pointer;font-weight:700}
 .stepper input{width:55px;padding:3px;border:1px solid var(--border);border-radius:4px;text-align:center;font-size:12px;font-weight:600}
@@ -174,12 +174,6 @@ header .st{font-size:11px;color:var(--sub);margin-top:2px}
 <div class="st">做人如果没有梦想，跟咸鱼有什么分别</div>
 <div class="refresh-bar" onclick="load()"><span id="time">点击这里开始</span> 🔄</div>
 </header>
-<div class="tabs">
-<button class="on" data-tab="opp" onclick="switchTab(this,'opp')">💰 分红</button>
-<button data-tab="dash" onclick="switchTab(this,'dash')">📈 行情</button>
-<button data-tab="detail" onclick="switchTab(this,'detail')">🔍 个股</button>
-<button data-tab="settings" onclick="switchTab(this,'settings')">⚙️ 设置</button>
-</div>
 <div id="opp"></div>
 <div id="dash" class="hidden"></div>
 <div id="detail" class="hidden"></div>
@@ -194,6 +188,12 @@ header .st{font-size:11px;color:var(--sub);margin-top:2px}
 <div class="ednote">输入框留空 = 保持原值；只填要改的那一项即可</div>
 </div></div>
 <footer>东方财富API · 价值投资观察站</footer>
+<div class="tabs">
+<button class="on" data-tab="opp" onclick="switchTab(this,'opp')">💰 分红</button>
+<button data-tab="dash" onclick="switchTab(this,'dash')">📈 行情</button>
+<button data-tab="detail" onclick="switchTab(this,'detail')">🔍 个股</button>
+<button data-tab="settings" onclick="switchTab(this,'settings')">⚙️ 设置</button>
+</div>
 
 <script>
 // ═══ 数据配置 ═══
